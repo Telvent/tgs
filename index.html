@@ -10,18 +10,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="體管賽">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#14211b">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#16402f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
-/* 整頁只有一個框，系統在框裡。上下安全區（瀏海、底部橫條）由外框補色，顏色由系統告訴外框 */
-:root{--t:#14211b;--b:#14211b}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--t);overscroll-behavior:none}
-#w{position:fixed;inset:0;display:flex;flex-direction:column;background:linear-gradient(var(--t) 50%,var(--b) 50%);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);box-sizing:border-box}
-iframe{flex:1;width:100%;min-height:0;border:0;display:block;background:var(--t)}
-#s{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 90% at 50% 0,#1c4a35,#0b1f16);color:#f4ecd6;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;text-align:center;padding:24px;transition:opacity .35s}
+/* 整頁只有一個框，鋪滿整個螢幕。時間列與底部橫條的高度告訴系統，由系統自己留空間 */
+:root{--t:#16402f;--b:#0b1f16}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--b);overscroll-behavior:none}
+#w,#s{position:fixed;top:0;left:0;right:0;bottom:0;box-sizing:border-box}
+@media (display-mode:standalone){#w,#s{bottom:auto;height:100vh}}
+iframe{width:100%;height:100%;border:0;display:block;background:var(--b)}
+#p{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#s{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 90% at 50% 0,#1c4a35,#0b1f16);color:#f4ecd6;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;text-align:center;padding:24px;transition:opacity .35s}
 #s.off{opacity:0;pointer-events:none}#s img{width:104px;height:104px;border-radius:24px}
 #s i{width:30px;height:30px;border-radius:50%;border:3px solid rgba(214,182,96,.25);border-top-color:#d6b660;animation:r 1s linear infinite}
 #s p{margin:0;min-height:1.6em}#s button{font:inherit;font-weight:700;min-height:48px;padding:0 28px;border:0;border-radius:14px;background:#d6b660;color:#1a1406}
@@ -29,6 +31,7 @@ iframe{flex:1;width:100%;min-height:0;border:0;display:block;background:var(--t)
 </style>
 </head>
 <body>
+<div id="p"></div>
 <div id="w"><iframe id="f" title="體管賽" allow="clipboard-write; clipboard-read; fullscreen; web-share"></iframe></div>
 <div id="s" role="status"><img src="icon-192.png" alt=""><i id="r"></i><p id="m">正在打開…</p><button id="b" hidden>重試</button></div>
 <script>
@@ -44,6 +47,9 @@ function all(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localSt
 function mine(e){
   if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return false;
   try{for(var w=e.source,i=0;w&&i<6;i++){if(w===f.contentWindow)return true;if(w===w.parent)return false;w=w.parent}}catch(x){}return false}
+var src=null;
+function ins(){var c=getComputedStyle(document.getElementById('p')),n=function(k){return Math.round(parseFloat(c[k])||0)};return {t:n('paddingTop'),b:n('paddingBottom'),l:n('paddingLeft'),r:n('paddingRight')}}
+window.addEventListener('resize',function(){if(src)setTimeout(function(){try{src.w.postMessage({tgs:1,type:'ins',ins:ins()},src.o)}catch(x){}},150)});
 function show(){clearTimeout(t1);clearTimeout(t2);s.classList.add('off')}
 function wait(){
   clearTimeout(t1);clearTimeout(t2);s.classList.remove('off');r.hidden=false;b.hidden=true;m.textContent='正在打開…';
@@ -52,7 +58,7 @@ function wait(){
 function open_(){ready=false;wait();f.src=APP}
 window.addEventListener('message',function(e){
   var d=e.data;if(!d||d.tgs!==1||!mine(e))return;
-  if(d.type==='hello'){ready=true;e.source.postMessage({tgs:1,type:'state',data:all()},e.origin);setTimeout(show,150)}
+  if(d.type==='hello'){ready=true;src={w:e.source,o:e.origin};e.source.postMessage({tgs:1,type:'state',data:all(),ins:ins()},e.origin);setTimeout(show,150)}
   else if(d.type==='set'&&KEY.test(d.k)){try{if(d.v===null)localStorage.removeItem(d.k);else if(typeof d.v==='string'&&d.v.length<=4000)localStorage.setItem(d.k,d.v)}catch(x){}}
   else if(d.type==='tint'){[['--t',d.top],['--b',d.bottom]].forEach(function(x){if(/^#[0-9a-f]{3,8}$/i.test(x[1]))document.documentElement.style.setProperty(x[0],x[1])});if(/^#[0-9a-f]{3,8}$/i.test(d.top))document.querySelector('meta[name=theme-color]').content=d.top}});
 f.addEventListener('load',function(){if(f.src)setTimeout(function(){if(!ready)show()},6000)});   // 系統沒有回應外框（例如 Google 的錯誤頁）：把畫面露出來，不要一直轉
