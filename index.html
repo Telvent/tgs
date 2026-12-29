@@ -10,17 +10,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="體管賽">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#16402f">
+<script>/* 時間列的顏色要在畫面出來前就決定：配色 B 用炭黑，其他用深綠 */try{if(localStorage.getItem('tgs_pal')==='B')document.querySelector('meta[name=theme-color]').content='#17181a'}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
 /* 整頁只有一個框，鋪滿整個螢幕。時間列與底部橫條的高度告訴系統，由系統自己留空間 */
 :root{--t:#16402f;--b:#0b1f16}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--b);overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--t);overscroll-behavior:none}
 #w,#s{position:fixed;top:0;left:0;right:0;bottom:0;box-sizing:border-box}
-@media (display-mode:standalone){#w,#s{bottom:auto;height:100vh}}
 iframe{width:100%;height:100%;border:0;display:block;background:var(--b)}
 #p{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #s{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 90% at 50% 0,#1c4a35,#0b1f16);color:#f4ecd6;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;text-align:center;padding:24px;transition:opacity .35s}
