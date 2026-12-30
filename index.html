@@ -40,6 +40,8 @@ iframe{width:100%;height:100%;border:0;display:block;background:var(--b)}
 /* 系統的網址（Apps Script 部署的 /exec）。換部署時只改這一行 */
 var APP='https://script.google.com/macros/s/AKfycbxxhOLrosKrjOyhbb0RoYTiNDObCZdgV1j7GT6BNp3TLksn6rvTpdqqEJ3tZHTgFoXb/exec';
 var f=document.getElementById('f'),s=document.getElementById('s'),m=document.getElementById('m'),b=document.getElementById('b'),r=document.getElementById('r'),ready=false,t1=0,t2=0;
+/* 在 LINE 裡打開、網址又少了那一段（別人轉傳時掉的）：補上去再打開一次，LINE 會改用手機的瀏覽器。只補一次 */
+if(window.top===window&&/ Line\//i.test(navigator.userAgent)&&!/[?&]openExternalBrowser=/.test(location.search)){location.replace(location.pathname+'?openExternalBrowser=1');return}
 if(window.top!==window){m.textContent='請直接打開這個網址';r.hidden=true;return}   // 別的網站把外框包起來時，不載入系統
 var KEY=/^tgs_[a-z0-9_]{1,30}$/;
 function all(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(KEY.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o}
@@ -47,7 +49,12 @@ function all(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localSt
 function mine(e){
   if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return false;
   try{for(var w=e.source,i=0;w&&i<6;i++){if(w===f.contentWindow)return true;if(w===w.parent)return false;w=w.parent}}catch(x){}return false}
-var src=null;
+var src=null,inst=null,done=false;
+/* 告訴系統：是不是從主畫面圖示打開（sa）、能不能直接安裝（inst）、剛裝好了沒（done） */
+function env(){return {sa:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches),inst:!!inst,done:done}}
+function tell(){if(src)try{src.w.postMessage({tgs:1,type:'env',env:env()},src.o)}catch(x){}}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();inst=e;tell()});
+window.addEventListener('appinstalled',function(){inst=null;done=true;tell()});
 function ins(){var c=getComputedStyle(document.getElementById('p')),n=function(k){return Math.round(parseFloat(c[k])||0)};return {t:n('paddingTop'),b:n('paddingBottom'),l:n('paddingLeft'),r:n('paddingRight')}}
 window.addEventListener('resize',function(){if(src)setTimeout(function(){try{src.w.postMessage({tgs:1,type:'ins',ins:ins()},src.o)}catch(x){}},150)});
 function show(){clearTimeout(t1);clearTimeout(t2);s.classList.add('off')}
@@ -58,8 +65,9 @@ function wait(){
 function open_(){ready=false;wait();f.src=APP}
 window.addEventListener('message',function(e){
   var d=e.data;if(!d||d.tgs!==1||!mine(e))return;
-  if(d.type==='hello'){ready=true;src={w:e.source,o:e.origin};e.source.postMessage({tgs:1,type:'state',data:all(),ins:ins()},e.origin);setTimeout(show,150)}
+  if(d.type==='hello'){ready=true;src={w:e.source,o:e.origin};e.source.postMessage({tgs:1,type:'state',data:all(),ins:ins(),env:env()},e.origin);setTimeout(show,150)}
   else if(d.type==='set'&&KEY.test(d.k)){try{if(d.v===null)localStorage.removeItem(d.k);else if(typeof d.v==='string'&&d.v.length<=4000)localStorage.setItem(d.k,d.v)}catch(x){}}
+  else if(d.type==='install'){var q=inst;if(!q)return tell();inst=null;try{q.prompt();q.userChoice.then(function(c){done=!!c&&c.outcome==='accepted';tell()},tell)}catch(x){tell()}}
   else if(d.type==='tint'){[['--t',d.top],['--b',d.bottom]].forEach(function(x){if(/^#[0-9a-f]{3,8}$/i.test(x[1]))document.documentElement.style.setProperty(x[0],x[1])});if(/^#[0-9a-f]{3,8}$/i.test(d.top))document.querySelector('meta[name=theme-color]').content=d.top}});
 f.addEventListener('load',function(){if(f.src)setTimeout(function(){if(!ready)show()},6000)});   // 系統沒有回應外框（例如 Google 的錯誤頁）：把畫面露出來，不要一直轉
 b.addEventListener('click',open_);
