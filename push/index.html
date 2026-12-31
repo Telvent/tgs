@@ -1,39 +1,110 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><title>通知測試</title>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>體管賽測試</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#16402f">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="通知測試">
-<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="體管賽測試">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#16402f">
+<script>/* 時間列的顏色要在畫面出來前就決定：配色 B 用炭黑，其他用深綠 */try{if(localStorage.getItem('tgs_pal')==='B')document.querySelector('meta[name=theme-color]').content='#17181a'}catch(e){}</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3eee4;color:#1c2b24;font:18px/1.6 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
-main{max-width:520px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));display:grid;gap:14px}
-h1{margin:0;font-size:1.5rem}section{background:#fff;border:1px solid #ddd5c5;border-radius:16px;padding:16px;display:grid;gap:10px}section.off{opacity:.45}
-h2{margin:0;font-size:1.1rem;display:flex;gap:10px;align-items:center}h2 i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;background:#e4ebe2;color:#16402f;display:grid;place-items:center;font-size:.95rem}.ok h2 i{background:#16402f;color:#fff}
-p{margin:0;color:#56635c;font-size:1rem}button{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:54px;padding:0 16px;background:#16402f;color:#fff}button[disabled]{opacity:.5}button:focus-visible{outline:3px solid #b8862f;outline-offset:2px}
-.m{border-radius:12px;padding:12px 14px;background:#e4ebe2;font-weight:700}.m.bad{background:#f6dfdb;color:#a02c22}.m small{display:block;font-weight:400;overflow-wrap:anywhere}details{color:#56635c;font-size:.9rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0;font-size:.85rem}
-</style></head><body><main>
-<h1>手機通知測試</h1>
-<section id="s1"><h2><i>1</i>從主畫面打開</h2><p id="t1"></p></section>
-<section id="s2"><h2><i>2</i>允許通知</h2><p>按下去，手機會問你，選「允許」。</p><button id="b2">允許通知</button><div id="m2"></div></section>
-<section id="s3"><h2><i>3</i>馬上傳一則</h2><p>按完先把手機鎖起來，等幾秒。</p><button id="b3">馬上傳一則</button><div id="m3"></div></section>
-<section id="s4"><h2><i>4</i>3 分鐘後自動傳</h2><p>按完就關掉這一頁、把手機鎖起來。這是模擬系統自己準時發。</p><button id="b4">3 分鐘後傳</button><div id="m4"></div></section>
-<details><summary>這支手機的資料</summary><pre id="inf"></pre></details>
-</main><script>
-var API='https://script.google.com/macros/s/AKfycbz9GXbKWmR19N67tBSd8caXMoixkcFEWqMEQ5s-J-fVFSD7DqLlPbgDzicWSlxra1vY/exec',$=function(i){return document.getElementById(i)},id='',reg=null,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
-function msg(k,t,bad,s){var e=$('m'+k);e.className=t?'m'+(bad?' bad':''):'';e.textContent=t||'';if(s){var x=document.createElement('small');x.textContent=s;e.appendChild(x)}}
-function call(o){return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()}).then(function(r){if(r.error)throw new Error(r.error);return r})}
-function raw(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
-function info(){$('inf').textContent=['從主畫面打開：'+(app?'是':'不是'),'支援通知：'+(can?'是':'否'),'通知權限：'+(can?Notification.permission:'—'),navigator.userAgent].join('\n')}
-function paint(){
-  var a=app||!ios;$('s1').className=a?'ok':'';$('t1').textContent=app?'好了，現在就是從主畫面打開的。':ios?'iPhone 一定要這一步：按 Safari 的分享，選「加入主畫面」，再點主畫面上的「通知測試」圖示。':'Android 和電腦可以跳過這一步。';
-  $('s2').className=id?'ok':a&&can?'':'off';$('b2').disabled=!a||!can;['3','4'].forEach(function(k){$('s'+k).className=id?'':'off';$('b'+k).disabled=!id});
-  if(a&&!can)msg(2,'這支手機或瀏覽器不支援通知',1,ios?'要 iOS 16.4 以上。到「設定 → 一般 → 關於本機」可以看版本。':'請用 Chrome 或三星瀏覽器打開，不要在 LINE 裡面打開。');info()}
-function busy(b,f){var t=b.textContent;b.disabled=true;b.textContent='處理中…';return f().then(function(){b.textContent=t},function(e){b.textContent=t;throw e}).then(function(){paint()},function(e){paint();throw e})}
-function subscribe(){return Promise.all([navigator.serviceWorker.ready,call({a:'key'})]).then(function(x){if(!x[1].k)throw new Error('Apps Script 還沒執行「啟用」');reg=x[0];var k=raw(x[1].k),go=function(){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})};return go().catch(function(e){return reg.pushManager.getSubscription().then(function(s){if(!s)throw e;return s.unsubscribe().then(go)})})}).then(function(s){return call({a:'sub',s:s.toJSON()})}).then(function(r){id=r.id})}
-$('b2').onclick=function(){msg(2);Notification.requestPermission().then(function(p){if(p!=='granted'){info();return msg(2,'沒有允許，收不到通知',1,'要到手機的「設定 → 通知」裡打開。')}return busy($('b2'),subscribe).then(function(){msg(2,'可以了，往下試')})}).catch(function(e){msg(2,'沒有成功',1,e.message)})};
-$('b3').onclick=function(){msg(3);busy($('b3'),function(){return call({a:'now',id:id}).then(function(x){var r=x.r;if(r.ok===1)msg(3,'已經送出，看有沒有跳出來');else msg(3,r.ok===2?'送出了，但是沒有帶內容':'送不出去',1,[r.c,r.m,r.c2,r.m2].filter(Boolean).join(' '))})}).catch(function(e){msg(3,'沒有成功',1,e.message)})};
-$('b4').onclick=function(){msg(4);busy($('b4'),function(){return call({a:'later',id:id}).then(function(r){var d=new Date(r.at);msg(4,'排好了，'+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+' 左右會跳','','現在可以關掉這一頁')})}).catch(function(e){msg(4,'沒有成功',1,e.message)})};
-function log(){if(id)call({a:'log',id:id}).then(function(r){if(r.at){var d=new Date(r.at);msg(4,r.r.ok?'上一次的定時已經送出：'+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2):'上一次的定時送不出去',!r.r.ok,r.r.ok?'比預定晚 '+r.late+' 秒':r.r.c+' '+r.r.m)}}).catch(function(){})}
-paint();if(can)navigator.serviceWorker.register('sw.js').then(function(){if(Notification.permission==='granted'&&(app||!ios))return subscribe().then(function(){paint();msg(2,'已經允許');log()})}).catch(function(e){msg(2,'沒有成功',1,e.message)});
-document.addEventListener('visibilitychange',function(){if(!document.hidden)log()});
-</script></body></html>
+/* 整頁只有一個框，鋪滿整個螢幕。時間列與底部橫條的高度告訴系統，由系統自己留空間 */
+:root{--t:#16402f;--b:#0b1f16}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--t);overscroll-behavior:none}
+#w,#s{position:fixed;top:0;left:0;right:0;bottom:0;box-sizing:border-box}
+iframe{width:100%;height:100%;border:0;display:block;background:var(--b)}
+#p{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#s{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(120% 90% at 50% 0,#1c4a35,#0b1f16);color:#f4ecd6;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;text-align:center;padding:24px;transition:opacity .35s}
+#s.off{opacity:0;pointer-events:none}#s img{width:104px;height:104px;border-radius:24px}
+#s i{width:30px;height:30px;border-radius:50%;border:3px solid rgba(214,182,96,.25);border-top-color:#d6b660;animation:r 1s linear infinite}
+#s p{margin:0;min-height:1.6em}#s button{font:inherit;font-weight:700;min-height:48px;padding:0 28px;border:0;border-radius:14px;background:#d6b660;color:#1a1406}
+#n{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,14,10,.55);font:17px/1.6 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+#n>div{width:100%;max-width:480px;box-sizing:border-box;background:#fbf9f4;color:#14231c;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}#n b{display:block;font-size:1.25rem;margin-bottom:6px}#n p{margin:0 0 18px}
+#n button,#q button{font:inherit;font-weight:700;width:100%;min-height:52px;border:0;border-radius:14px;background:#16402f;color:#f6ecd2}#n button+button{margin-top:10px;background:none;color:#16402f}
+#q{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;background:#f3efe6;color:#14231c;font:17px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif}#q input{font:inherit;font-size:16px;min-height:52px;border:1px solid #cfc8b6;border-radius:12px;padding:0 14px;width:100%;box-sizing:border-box}
+[hidden]{display:none!important}@keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="p"></div>
+<div id="w"><iframe id="f" title="體管賽測試" allow="clipboard-write; clipboard-read; fullscreen; web-share"></iframe></div>
+<div id="s" role="status"><img src="icon-192.png" alt=""><i id="r"></i><p id="m">正在打開…</p><button id="b" hidden>重試</button></div>
+<div id="n" hidden><div role="dialog" aria-label="開啟通知"><b>開啟手機通知</b><p>按「開啟」後，手機會再問一次，請選「<strong>允許</strong>」。</p><button id="ny">開啟</button><button id="nn">先不要</button></div></div>
+<div id="q" hidden><b>貼上測試連結</b><span>結尾有 ?test= 的那一個，只要貼一次</span><input id="qi" inputmode="url" autocomplete="off" placeholder="https://script.google.com/…/exec?test=…"><span id="qe" role="alert"></span><button id="qb">打開測試環境</button></div>
+<script>
+(function(){
+'use strict';
+/* 系統的網址（Apps Script 部署的 /exec）。換部署時只改這一行 */
+var APP='',PRE='test-';   // PRE：測試用的外框存東西時加的字首，和正式的分開
+var f=document.getElementById('f'),s=document.getElementById('s'),m=document.getElementById('m'),b=document.getElementById('b'),r=document.getElementById('r'),ready=false,t1=0,t2=0;
+/* 在 LINE 裡打開、網址又少了那一段（別人轉傳時掉的）：補上去再打開一次，LINE 會改用手機的瀏覽器。只補一次 */
+if(window.top===window&&/ Line\//i.test(navigator.userAgent)&&!/[?&]openExternalBrowser=/.test(location.search)){location.replace(location.pathname+'?openExternalBrowser=1');return}
+if(window.top!==window){m.textContent='請直接打開這個網址';r.hidden=true;return}   // 別的網站把外框包起來時，不載入系統
+var KEY=/^tgs_[a-z0-9_]{1,30}$/;
+function all(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf(PRE)===0&&KEY.test(k.slice(PRE.length)))o[k.slice(PRE.length)]=localStorage.getItem(k)}}catch(e){}return o}
+/* 只理自己框裡面、而且是 Google 放系統的網域送來的訊息 */
+function mine(e){
+  if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return false;
+  try{for(var w=e.source,i=0;w&&i<6;i++){if(w===f.contentWindow)return true;if(w===w.parent)return false;w=w.parent}}catch(x){}return false}
+var src=null,inst=null,done=false;
+/* 告訴系統：是不是從主畫面圖示打開（sa）、能不能直接安裝（inst）、剛裝好了沒（done） */
+function env(){return {sa:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches),inst:!!inst,done:done,push:push}}
+function post(m){m.tgs=1;if(src)try{src.w.postMessage(m,src.o)}catch(x){}}
+function tell(){post({type:'env',env:env()})}
+/* 手機通知。push：這支手機能不能收、允許了沒、通知位址（sub） */
+var can='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,push={ok:can?1:0,perm:can?Notification.permission:'',sub:null},go='',nk='',ne=document.getElementById('n');
+function pack(x){var j=x&&x.toJSON(),o=x&&x.options&&x.options.applicationServerKey,k='';if(o)k=btoa(String.fromCharCode.apply(null,new Uint8Array(o))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');return j&&j.endpoint&&j.keys?{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,k:k}:null}
+function look(){if(!can)return Promise.resolve();return navigator.serviceWorker.register('sw.js').then(function(g){return g.pushManager.getSubscription()}).then(function(x){push={ok:1,perm:Notification.permission,sub:pack(x)}},function(){push.ok=0})}
+function raw(k){k=k.replace(/-/g,'+').replace(/_/g,'/');while(k.length%4)k+='=';var b=atob(k),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function fail(no,m){push.perm=can?Notification.permission:'';tell();post({type:'push',ok:0,no:no,m:m||''})}
+document.getElementById('nn').addEventListener('click',function(){ne.hidden=true;fail('x')});
+document.getElementById('ny').addEventListener('click',function(){   // 一定要在這裡按：手機只接受使用者親手按的
+  ne.hidden=true;if(!can)return fail('','這支手機不支援通知。iPhone 要 iOS 16.4 以上，而且要從主畫面的圖示打開。');
+  Notification.requestPermission().then(function(p){
+    if(p!=='granted')return fail(p==='denied'?'denied':'x');
+    return navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(g){
+      return g.pushManager.getSubscription().then(function(o){return o?o.unsubscribe():0}).then(function(){return g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw(nk)})})}).then(function(x){push={ok:1,perm:'granted',sub:pack(x)};tell();post({type:'push',ok:1,sub:push.sub})})
+  }).catch(function(e){fail('','手機沒有給通知位址，請再試一次。'+(e&&e.message?'（'+e.message+'）':''))})});
+/* 點了通知：打開系統裡的「本週提醒」。手機有時只打開首頁、不給網址，所以同時看 sw 留下的記號 */
+var GO=/^[A-Za-z0-9_-]{1,20}$/;
+function want(e){if(!GO.test(e||''))return;if(ready&&src)post({type:'go',e:e});else go=e}
+function mark(){return !can||!window.caches?Promise.resolve():caches.open('tgs-go').then(function(c){return c.match('go').then(function(x){return x?x.json().then(function(j){return c.delete('go').then(function(){if(Date.now()-j.t<120000)want(j.e)})}):0})}).catch(function(){})}
+if(can)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.tgs===1&&e.data.type==='go'){mark();want(String(e.data.e))}});
+(function(){var h=/^#remind-(.+)$/.exec(location.hash);if(h){want(h[1]);history.replaceState(null,'',location.pathname+location.search)}})();
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')setTimeout(mark,300)});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();inst=e;tell()});
+window.addEventListener('appinstalled',function(){inst=null;done=true;tell()});
+function ins(){var c=getComputedStyle(document.getElementById('p')),n=function(k){return Math.round(parseFloat(c[k])||0)};return {t:n('paddingTop'),b:n('paddingBottom'),l:n('paddingLeft'),r:n('paddingRight')}}
+window.addEventListener('resize',function(){if(src)setTimeout(function(){try{src.w.postMessage({tgs:1,type:'ins',ins:ins()},src.o)}catch(x){}},150)});
+function show(){clearTimeout(t1);clearTimeout(t2);s.classList.add('off')}
+function wait(){
+  clearTimeout(t1);clearTimeout(t2);s.classList.remove('off');r.hidden=false;b.hidden=true;m.textContent='正在打開…';
+  t1=setTimeout(function(){m.textContent='Google 回應比較慢，請再等一下'},8000);
+  t2=setTimeout(function(){r.hidden=true;b.hidden=false;m.textContent=navigator.onLine===false?'沒有網路，請檢查後再試':'打不開，請再試一次'},25000)}
+function open_(){ready=false;wait();f.src=APP}
+window.addEventListener('message',function(e){
+  var d=e.data;if(!d||d.tgs!==1||!mine(e))return;
+  if(d.type==='hello'){ready=true;src={w:e.source,o:e.origin};e.source.postMessage({tgs:1,type:'state',data:all(),ins:ins(),env:env(),go:go},e.origin);go='';setTimeout(show,150)}
+  else if(d.type==='set'&&KEY.test(d.k)){try{if(d.v===null)localStorage.removeItem(PRE+d.k);else if(typeof d.v==='string'&&d.v.length<=4000)localStorage.setItem(PRE+d.k,d.v)}catch(x){}}
+  else if(d.type==='push'&&typeof d.k==='string'&&/^[\w-]{80,100}$/.test(d.k)){nk=d.k;ne.hidden=false}
+  else if(d.type==='install'){var q=inst;if(!q)return tell();inst=null;try{q.prompt();q.userChoice.then(function(c){done=!!c&&c.outcome==='accepted';tell()},tell)}catch(x){tell()}}
+  else if(d.type==='tint'){[['--t',d.top],['--b',d.bottom]].forEach(function(x){if(/^#[0-9a-f]{3,8}$/i.test(x[1]))document.documentElement.style.setProperty(x[0],x[1])});if(/^#[0-9a-f]{3,8}$/i.test(d.top))document.querySelector('meta[name=theme-color]').content=d.top}});
+f.addEventListener('load',function(){if(f.src)setTimeout(function(){if(!ready)show()},6000)});   // 系統沒有回應外框（例如 Google 的錯誤頁）：把畫面露出來，不要一直轉
+b.addEventListener('click',open_);
+/* iPhone 收起鍵盤後，畫面有時會停在被推上去的位置 */
+if(window.visualViewport)visualViewport.addEventListener('resize',function(){if(visualViewport.height>innerHeight*.9)window.scrollTo(0,0)});
+var Q=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?test=\w+$/;try{APP=localStorage.getItem('tgs-test-link')||''}catch(e){}
+if(Q.test(APP)){open_();look().then(tell);mark()}else{s.classList.add('off');document.getElementById('q').hidden=false;document.getElementById('qb').addEventListener('click',function(){var v=document.getElementById('qi').value.trim();if(!Q.test(v)){document.getElementById('qe').textContent='連結不對，要是 /exec?test= 的那一個';return}try{localStorage.setItem('tgs-test-link',v)}catch(e){}location.reload()})}
+})();
+</script>
+</body>
+</html>
